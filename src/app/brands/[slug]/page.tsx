@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/card";
 import { ColorPalette } from "@/components/site/color-palette";
 import { ShareButton } from "@/components/site/share-button";
+import { CompareButton } from "@/components/site/compare-button";
+import { FavoriteButton } from "@/components/site/favorite-button";
+import { WatchBrandButton } from "@/components/push/watch-brand-button";
 import { BrandAvatar } from "@/components/site/brand-avatar";
 import { BrandCard } from "@/components/site/brand-card";
 import { categoryLabel } from "@/lib/brands/categories";
@@ -151,13 +154,20 @@ export default async function BrandPage({ params }: BrandPageProps) {
                 <Badge variant="outline">{brand.domain}</Badge>
               </div>
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2">
               <Button asChild>
                 <a href={brand.website} target="_blank" rel="noopener noreferrer nofollow">
                   Visit website <ExternalLink />
                 </a>
               </Button>
+              <WatchBrandButton slug={brand.slug} name={brand.name} />
               <ShareButton name={brand.name} path={`/brands/${brand.slug}`} />
+              <FavoriteButton
+                slug={brand.slug}
+                name={brand.name}
+                variant="labeled"
+              />
+              <CompareButton slug={brand.slug} name={brand.name} />
             </div>
           </div>
         </Card>

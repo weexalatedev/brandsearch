@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SearchX } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BrandCard } from "@/components/site/brand-card";
@@ -9,6 +10,7 @@ import { DirectoryControls } from "@/components/site/directory-controls";
 import { Pagination } from "@/components/site/pagination";
 import {
   getCategoryFacets,
+  getPopularTags,
   listBrands,
   type BrandSort,
 } from "@/lib/brands/repository";
@@ -42,6 +44,7 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
 
   const result = listBrands({ q, category, sort, page });
   const categories = getCategoryFacets();
+  const popularTags = getPopularTags(12);
 
   // Preserve the active filters when paging.
   const makeHref = (target: number) => {
@@ -67,6 +70,22 @@ export default async function BrandsPage({ searchParams }: BrandsPageProps) {
       </div>
 
       <DirectoryControls categories={categories} total={result.total} />
+
+      {!q && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Popular tags:</span>
+          {popularTags.map((tag) => (
+            <Link key={tag} href={`/brands?q=${encodeURIComponent(tag)}`}>
+              <Badge
+                variant="outline"
+                className="cursor-pointer font-normal transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                #{tag}
+              </Badge>
+            </Link>
+          ))}
+        </div>
+      )}
 
       {result.items.length === 0 ? (
         <Card className="mx-auto mt-12 flex max-w-md flex-col items-center gap-3 p-10 text-center">

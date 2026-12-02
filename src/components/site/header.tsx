@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, Search } from "lucide-react";
+import { Heart, Menu, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/brands", label: "Directory" },
   { href: "/brands?featured=true", label: "Featured" },
+  { href: "/favorites", label: "Favorites" },
 ];
 
 function Logo() {
@@ -96,6 +97,16 @@ export function Header() {
             }}
           >
             <Search className="h-[1.15rem] w-[1.15rem]" />
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            aria-label="Your favorites"
+          >
+            <Link href="/favorites">
+              <Heart className="h-[1.15rem] w-[1.15rem]" />
+            </Link>
           </Button>
           <NotificationCenter />
           <ThemeToggle />

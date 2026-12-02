@@ -3,6 +3,7 @@ import { ArrowUpRight, Star } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { FavoriteButton } from "@/components/site/favorite-button";
 import { BrandAvatar } from "@/components/site/brand-avatar";
 import { categoryLabel } from "@/lib/brands/categories";
 import type { Brand } from "@/types/brand";
@@ -11,14 +12,11 @@ export function BrandCard({ brand }: { brand: Brand }) {
   return (
     <Link href={`/brands/${brand.slug}`} className="group block h-full">
       <Card className="group relative flex h-full flex-col p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-glow-sm">
-        {brand.featured && (
-          <Badge
-            variant="accent"
-            className="absolute right-4 top-4 gap-1 px-2 py-0"
-          >
-            <Star className="h-3 w-3" /> Featured
-          </Badge>
-        )}
+        <FavoriteButton
+          slug={brand.slug}
+          name={brand.name}
+          className="absolute right-3 top-3 opacity-80 transition-opacity group-hover:opacity-100"
+        />
 
         <div className="flex items-center gap-3.5">
           <BrandAvatar
@@ -44,6 +42,11 @@ export function BrandCard({ brand }: { brand: Brand }) {
         </p>
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+          {brand.featured && (
+            <Badge variant="accent" className="gap-1 px-2 py-0">
+              <Star className="h-3 w-3" /> Featured
+            </Badge>
+          )}
           <Badge variant="secondary" className="font-medium">
             {categoryLabel(brand.category)}
           </Badge>
@@ -67,3 +70,4 @@ export function BrandCard({ brand }: { brand: Brand }) {
     </Link>
   );
 }
+
