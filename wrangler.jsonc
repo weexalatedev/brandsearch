@@ -1,0 +1,31 @@
+{
+  // OpenNext — Next.js on Cloudflare Workers
+  // https://opennext.js/cloudflare
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brandsearch",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+
+  // Optional but recommended: durable storage for FCM push subscriptions.
+  // Create one with:  npx wrangler kv namespace create NOTIFICATIONS_KV
+  // then paste the id below and deploy. Without it, the notification APIs
+  // fall back to ephemeral in-isolate storage (fine for dev).
+  //
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "NOTIFICATIONS_KV",
+  //     "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+  //   }
+  // ]
+}

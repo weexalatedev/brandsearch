@@ -1,33 +1,107 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 12% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 12% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 12% 8%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 95%;
+    --secondary-foreground: 240 8% 12%;
+    --muted: 240 5% 95.5%;
+    --muted-foreground: 240 4% 42%;
+    --accent: 243 100% 96%;
+    --accent-foreground: 243 60% 40%;
+    --destructive: 0 78% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 89%;
+    --input: 240 6% 89%;
+    --ring: 243 75% 59%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 15% 4.5%;
+    --foreground: 240 10% 96%;
+    --card: 240 13% 6.5%;
+    --card-foreground: 240 10% 96%;
+    --popover: 240 14% 6%;
+    --popover-foreground: 240 10% 96%;
+    --primary: 243 90% 68%;
+    --primary-foreground: 243 90% 10%;
+    --secondary: 240 9% 13%;
+    --secondary-foreground: 240 10% 96%;
+    --muted: 240 9% 13%;
+    --muted-foreground: 240 6% 62%;
+    --accent: 243 60% 18%;
+    --accent-foreground: 243 100% 90%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 9% 16%;
+    --input: 240 9% 16%;
+    --ring: 243 90% 68%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    font-family: "Inter", sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-primary/25 text-foreground;
   }
 }
 
-@layer components {
-  input[type="checkbox"]:checked ~ label span svg {
-    @apply inline-flex;
+@layer utilities {
+  /* Gradient headline text */
+  .text-gradient {
+    @apply bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent;
   }
 
-  .sticky .header-logo {
-    @apply py-5 lg:py-2;
+  /* Subtle grid backdrop (pairs with .bg-grid-fade) */
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        hsl(var(--foreground) / 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
   }
 
-  .sticky .menu-scroll.active {
-    @apply opacity-70;
+  .bg-grid-fade {
+    -webkit-mask-image: radial-gradient(
+      ellipse 90% 65% at 50% 0%,
+      black 25%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
   }
 
-  input#togglePlan:checked ~ .dot {
-    @apply translate-x-full;
+  /* Frosted surface */
+  .glass {
+    @apply border border-border/70 bg-background/70 backdrop-blur-xl;
   }
 
-  input#checkboxLabel:checked ~ .box span {
-    @apply opacity-100;
+  .shadow-glow {
+    box-shadow: 0 0 60px -18px hsl(var(--primary) / 0.55);
   }
 }
+

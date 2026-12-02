@@ -1,9 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import { BrandAvatar } from "@/components/Directory/BrandAvatar";
-import { BrandCard } from "@/components/Directory/BrandCard";
+import { CalendarDays, ExternalLink, Globe, MapPin, Users } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ColorPalette } from "@/components/site/color-palette";
+import { ShareButton } from "@/components/site/share-button";
+import { BrandAvatar } from "@/components/site/brand-avatar";
+import { BrandCard } from "@/components/site/brand-card";
 import { categoryLabel } from "@/lib/brands/categories";
 import {
   getBrandBySlug,
@@ -13,15 +24,25 @@ import {
 import { absoluteUrl } from "@/lib/site";
 
 interface BrandPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export function generateStaticParams() {
   return getBrandSlugs().map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: BrandPageProps): Metadata {
-  const brand = getBrandBySlug(params.slug);
+/**
+ * The dataset is fully known at build time, so unknown slugs are rejected at
+ * the routing layer (real 404, no on-demand render attempt).
+ */
+export const dynamicParams = false;
+
+
+export async function generateMetadata({
+  params,
+}: BrandPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const brand = getBrandBySlug(slug);
   if (!brand) return { title: "Brand not found" };
   const title = `${brand.name} — brand profile, logo & colours`;
   return {
@@ -46,22 +67,32 @@ const SOCIAL_LABELS: Record<string, string> = {
   github: "GitHub",
 };
 
-export default function BrandPage({ params }: BrandPageProps) {
-  const brand = getBrandBySlug(params.slug);
+export default async function BrandPage({ params }: BrandPageProps) {
+  const { slug } = await params;
+  const brand = getBrandBySlug(slug);
   if (!brand) notFound();
 
   const related = getRelatedBrands(brand);
 
   const facts = [
-    brand.founded ? { label: "Founded", value: String(brand.founded) } : null,
-    brand.headquarters
-      ? { label: "Headquarters", value: brand.headquarters }
+    brand.founded
+      ? { icon: CalendarDays, label: "Founded", value: String(brand.founded) }
       : null,
-    brand.country ? { label: "Country", value: brand.country } : null,
-    brand.employees ? { label: "Employees", value: brand.employees } : null,
-    { label: "Industry", value: brand.industry },
-    { label: "Website", value: brand.domain },
-  ].filter((f): f is { label: string; value: string } => Boolean(f));
+    brand.headquarters
+      ? { icon: MapPin, label: "Headquarters", value: brand.headquarters }
+      : null,
+    brand.country
+      ? { icon: Globe, label: "Country", value: brand.country }
+      : null,
+    brand.employees
+      ? { icon: Users, label: "Employees", value: brand.employees }
+      : null,
+    { icon: null, label: "Industry", value: brand.industry },
+    { icon: null, label: "Website", value: brand.domain },
+  ].filter(
+    (fact): fact is { icon: typeof Globe | null; label: string; value: string } =>
+      Boolean(fact),
+  );
 
   const socialLinks = Object.entries(brand.socials ?? {}).filter(
     (entry): entry is [string, string] => Boolean(entry[1]),
@@ -85,143 +116,153 @@ export default function BrandPage({ params }: BrandPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="pt-32 lg:pt-[170px]">
-        <div className="container">
-          <nav className="mb-6 text-sm text-body-color" aria-label="Breadcrumb">
-            <Link href="/brands" className="hover:text-primary">
-              Brand directory
-            </Link>
-            <span className="px-2">/</span>
-            <span className="text-dark dark:text-white">{brand.name}</span>
-          </nav>
+      <section className="container pb-24 pt-10">
+        <nav className="mb-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
+          <Link href="/brands" className="transition-colors hover:text-primary">
+            Brand directory
+          </Link>
+          <span className="px-2">/</span>
+          <span className="text-foreground">{brand.name}</span>
+        </nav>
 
-          <div className="rounded-xl border border-stroke bg-white p-6 dark:border-stroke-dark dark:bg-gray-dark sm:p-8">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-              <BrandAvatar
-                name={brand.name}
-                logo={brand.logo}
-                color={brand.colors[0]?.hex}
-                size={88}
-              />
-              <div className="min-w-0">
-                <h1 className="text-3xl font-bold text-dark dark:text-white">
+        <Card className="relative overflow-hidden p-6 sm:p-8">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-25 blur-3xl"
+            style={{ backgroundColor: brand.colors[0]?.hex ?? "hsl(var(--primary))" }}
+          />
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
+            <BrandAvatar
+              name={brand.name}
+              logo={brand.logo}
+              color={brand.colors[0]?.hex}
+              size={88}
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                   {brand.name}
                 </h1>
-                <p className="mt-1 text-body-color dark:text-body-color-dark">
-                  {brand.tagline}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    {categoryLabel(brand.category)}
-                  </span>
-                  <a
-                    href={brand.website}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-body-color/10 px-3 py-1 text-xs font-medium text-body-color hover:text-primary"
-                  >
-                    {brand.domain}
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
+                {brand.featured && <Badge variant="accent">Featured</Badge>}
+              </div>
+              <p className="mt-1 text-muted-foreground">{brand.tagline}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Badge variant="secondary">{categoryLabel(brand.category)}</Badge>
+                <Badge variant="outline">{brand.domain}</Badge>
               </div>
             </div>
-
-            <p className="mt-6 max-w-3xl text-body-color dark:text-body-color-dark">
-              {brand.description}
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="rounded-xl border border-stroke bg-white p-6 dark:border-stroke-dark dark:bg-gray-dark lg:col-span-2">
-              <h2 className="text-lg font-semibold text-dark dark:text-white">
-                Company facts
-              </h2>
-              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {facts.map((fact) => (
-                  <div key={fact.label}>
-                    <dt className="text-xs uppercase tracking-wide text-body-color">
-                      {fact.label}
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-dark dark:text-white">
-                      {fact.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            <div className="rounded-xl border border-stroke bg-white p-6 dark:border-stroke-dark dark:bg-gray-dark">
-              <h2 className="text-lg font-semibold text-dark dark:text-white">
-                Brand colours
-              </h2>
-              <ul className="mt-4 space-y-2">
-                {brand.colors.map((color) => (
-                  <li key={color.hex} className="flex items-center gap-3">
-                    <span
-                      className="h-6 w-6 rounded-md ring-1 ring-black/10 dark:ring-white/20"
-                      style={{ backgroundColor: color.hex }}
-                    />
-                    <code className="text-sm text-dark dark:text-white">
-                      {color.hex}
-                    </code>
-                  </li>
-                ))}
-              </ul>
-
-              {socialLinks.length > 0 && (
-                <>
-                  <h2 className="mt-6 text-lg font-semibold text-dark dark:text-white">
-                    Links
-                  </h2>
-                  <ul className="mt-3 space-y-1.5 text-sm">
-                    {socialLinks.map(([key, url]) => (
-                      <li key={key}>
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="text-body-color hover:text-primary"
-                        >
-                          {SOCIAL_LABELS[key] ?? key}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+            <div className="flex shrink-0 gap-2">
+              <Button asChild>
+                <a href={brand.website} target="_blank" rel="noopener noreferrer nofollow">
+                  Visit website <ExternalLink />
+                </a>
+              </Button>
+              <ShareButton name={brand.name} path={`/brands/${brand.slug}`} />
             </div>
           </div>
+        </Card>
 
-          {brand.tags.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-2">
-              {brand.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/brands?q=${encodeURIComponent(tag)}`}
-                  className="rounded-full border border-stroke px-3 py-1 text-xs text-body-color transition hover:border-primary hover:text-primary dark:border-stroke-dark"
-                >
-                  #{tag}
-                </Link>
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>About {brand.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="leading-relaxed text-muted-foreground">
+                {brand.description}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Company facts</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {facts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="rounded-lg border bg-background p-3"
+                    >
+                      <dt className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
+                        {fact.icon && <fact.icon className="h-3.5 w-3.5" />}
+                        {fact.label}
+                      </dt>
+                      <dd className="mt-1 font-medium">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Brand colours</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ColorPalette colors={brand.colors} />
+              </CardContent>
+            </Card>
+
+            {socialLinks.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Official links</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-2">
+                  {socialLinks.map(([key, url]) => (
+                    <Button
+                      key={key}
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="justify-start"
+                    >
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="nofollow noopener noreferrer"
+                      >
+                        <ExternalLink />
+                        {SOCIAL_LABELS[key] ?? key}
+                      </a>
+                    </Button>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+
+        {brand.tags.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-2">
+            {brand.tags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/brands?q=${encodeURIComponent(tag)}`}
+                className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition hover:border-primary hover:text-primary"
+              >
+                #{tag}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {related.length > 0 && (
+          <div className="mt-14">
+            <h2 className="mb-6 text-xl font-bold tracking-tight">
+              More in {categoryLabel(brand.category)}
+            </h2>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <BrandCard key={item.id} brand={item} />
               ))}
             </div>
-          )}
-
-          {related.length > 0 && (
-            <div className="mt-12">
-              <h2 className="mb-6 text-xl font-bold text-dark dark:text-white">
-                More in {categoryLabel(brand.category)}
-              </h2>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {related.map((item) => (
-                  <BrandCard key={item.id} brand={item} />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </section>
     </>
   );
 }
-
