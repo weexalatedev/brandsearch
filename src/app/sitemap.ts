@@ -5,13 +5,7 @@ import { siteConfig } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    "",
-    "/brands",
-    "/about",
-    "/blog",
-    "/contact",
-  ].map((path) => ({
+  const staticRoutes: MetadataRoute.Sitemap = ["", "/brands"].map((path) => ({
     url: `${siteConfig.url}${path}`,
     lastModified: now,
     changeFrequency: path === "" ? "daily" : "weekly",
@@ -27,3 +21,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...staticRoutes, ...brandRoutes];
 }
+
