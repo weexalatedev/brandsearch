@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Search, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Dices,
+  Search,
+  Sparkles,
+} from "lucide-react";
 
 import {
   CommandDialog,
@@ -170,6 +176,35 @@ export function CommandSearch() {
           >
             <Building2 className="h-4 w-4" />
             All brands
+          </CommandItem>
+          <CommandItem
+            onSelect={() => {
+              setOpen(false);
+              let list = index;
+              void (async () => {
+                if (!list.length) {
+                  try {
+                    const res = await fetch("/api/brands?pageSize=60");
+                    if (res.ok) {
+                      const data = (await res.json()) as SearchResponse;
+                      list = data.items;
+                    }
+                  } catch {
+                    /* no network — nothing to pick from */
+                  }
+                }
+                if (list.length) {
+                  const pick = list[Math.floor(Math.random() * list.length)];
+                  router.push(`/brands/${pick.slug}`);
+                } else {
+                  router.push("/brands");
+                }
+              })();
+            }}
+            className="gap-2"
+          >
+            <Dices className="h-4 w-4" />
+            Surprise me
           </CommandItem>
         </CommandGroup>
       </CommandList>

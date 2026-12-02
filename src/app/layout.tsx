@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { CompareTray } from "@/components/site/compare-tray";
 import { siteConfig } from "@/lib/site";
 
 import { Providers } from "./providers";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     "company facts",
     "brand search",
   ],
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/favicon.ico", apple: "/images/icon-180.png" },
   openGraph: {
     type: "website",
     siteName: siteConfig.name,
@@ -48,6 +49,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
+          <CompareTray />
         </Providers>
       </body>
     </html>

@@ -9,16 +9,28 @@ push notifications, and deployable to **Cloudflare Workers** via
 ## Features
 
 - 🔎 **Instant brand search** — global ⌘K command palette plus URL-driven
-  directory search, category filters and sorting (shareable, server-rendered).
+  directory search, category filters, popular-tag shortcuts and sorting
+  (shareable, server-rendered). Includes a **“Surprise me”** random jump.
 - 🎨 **Brand profiles** — logo (with monogram fallback), click-to-copy colour
   palette, company facts, social links, related brands and JSON-LD.
 - 🔔 **Push notifications (FCM)** — web-push subscription UI with topic
-  preferences, foreground toasts, background service worker, test-send and an
-  admin broadcast endpoint. Tokens are stored in Cloudflare KV when bound.
+  preferences, **per-brand watches** (`brand:<slug>` topics — watch a brand and
+  get a push when its profile changes), foreground toasts, background service
+  worker, test-send and an admin broadcast endpoint. Tokens are stored in
+  Cloudflare KV when bound.
+- ❤️ **Favorites** — a private, local watchlist with heart buttons, a
+  `/favorites` page and header shortcut.
+- ⚖️ **Compare** — queue up to three brands and see them side by side
+  (`/compare?brands=a,b,c`) with facts, palettes and links.
+- 📤 **Data export** — download the entire directory as JSON or CSV via
+  `/api/brands/export?format=json|csv`.
+- 📱 **Installable PWA** — web manifest + generated icon set
+  (`node scripts/generate-icons.mjs`), which also enables web push on iOS.
 - 🌗 **Dark / light mode**, responsive layout, loading skeletons, 404 & error
   boundaries — all shadcn/ui.
+- 🏅 **Brand of the day** — a daily highlighted brand on the homepage.
 - 🔌 **Public JSON API** — `/api/brands`, `/api/brands/:slug`,
-  `/api/notifications/*`.
+  `/api/brands/export`, `/api/notifications/*`.
 - 🚀 **Cloudflare Workers ready** — OpenNext build + wrangler config.
 
 ## Local development
@@ -52,6 +64,9 @@ Endpoints:
 
 | Method | Path | Description |
 | --- | --- | --- |
+| `GET` | `/api/brands` | Paginated directory (`q`, `category`, `tag`, `featured`, `sort`, `page`, `pageSize`) |
+| `GET` | `/api/brands/:slug` | Single brand profile |
+| `GET` | `/api/brands/export?format=json\|csv` | Download the full dataset |
 | `GET` | `/api/notifications/status?token=` | Subscription state for a token |
 | `POST` | `/api/notifications/subscribe` | Save token + topics |
 | `POST` | `/api/notifications/unsubscribe` | Remove a token |

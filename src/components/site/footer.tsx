@@ -5,12 +5,22 @@ import { Separator } from "@/components/ui/separator";
 const RESOURCES = [
   { href: "/brands", label: "Brand directory" },
   { href: "/brands?featured=true", label: "Featured brands" },
+  { href: "/favorites", label: "Your favorites" },
+  { href: "/compare?brands=apple,google", label: "Compare example" },
   { href: "/sitemap.xml", label: "Sitemap" },
 ];
 
 const API = [
   { href: "/api/brands", label: "GET /api/brands" },
   { href: "/api/brands/apple", label: "GET /api/brands/:slug" },
+  {
+    href: "/api/brands/export?format=csv",
+    label: "GET /api/brands/export (CSV)",
+  },
+  {
+    href: "/api/brands/export?format=json",
+    label: "GET /api/brands/export (JSON)",
+  },
   { href: "/api/notifications/status?token=demo", label: "Notification status" },
 ];
 

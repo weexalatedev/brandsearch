@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, BellRing, Loader2, Send, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, BellRing, Loader2, Send, ShieldCheck, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { usePush } from "@/components/push/notification-provider";
-import { NOTIFICATION_TOPICS } from "@/lib/notifications/topics";
+import { NOTIFICATION_TOPICS, brandTopic, slugFromBrandTopic } from "@/lib/notifications/topics";
 import { cn } from "@/lib/utils";
 
 const PERMISSION_LABEL: Record<string, string> = {
@@ -28,6 +29,48 @@ const PERMISSION_LABEL: Record<string, string> = {
 export function NotificationCenter() {
   const push = usePush();
   const { subscribed, topics, busy } = push;
+  const [watchedNames, setWatchedNames] = useState<Record<string, string>>({});
+
+  // Resolve friendly names for watched brands (per-brand topics).
+  useEffect(() => {
+    const slugs = topics
+      .map((topic) => slugFromBrandTopic(topic))
+      .filter((slug): slug is string => Boolean(slug) && !watchedNames[slug]);
+    if (slugs.length === 0) return;
+    let cancelled = false;
+    void Promise.all(
+      slugs.map((slug) =>
+        fetch(`/api/brands/${slug}`)
+          .then((res) =>
+            res.ok ? (res.json() as Promise<{ name: string }>) : null,
+          )
+          .then((brand) => (brand ? [slug, brand.name] : null))
+          .catch(() => null),
+      ),
+    ).then((entries) => {
+      if (cancelled) return;
+      const found = entries.filter((entry): entry is [string, string] =>
+        Boolean(entry),
+      );
+      if (found.length) {
+        setWatchedNames((current) => ({ ...current, ...Object.fromEntries(found) }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topics]);
+
+  const watchedBrands = topics
+    .map((topic) => slugFromBrandTopic(topic))
+    .filter((slug): slug is string => Boolean(slug));
+
+  const unwatch = (slug: string) => {
+    void push.setTopics(
+      topics.filter((topic) => topic !== brandTopic(slug)),
+    );
+  };
 
   const toggleTopic = (slug: string, checked: boolean) => {
     const next = checked
@@ -120,6 +163,30 @@ export function NotificationCenter() {
                 </div>
               ))}
             </div>
+
+            {watchedBrands.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">Watched brands</p>
+                <div className="flex flex-wrap gap-2">
+                  {watchedBrands.map((slug) => (
+                    <Badge key={slug} variant="secondary" className="gap-1 py-1 pl-2.5 pr-1">
+                      {watchedNames[slug] ?? `#${slug}`}
+                      <button
+                        type="button"
+                        onClick={() => unwatch(slug)}
+                        aria-label={`Stop watching ${watchedNames[slug] ?? slug}`}
+                        className="rounded-full p-0.5 transition-colors hover:bg-background/70"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  You get a push whenever one of these brands is updated.
+                </p>
+              </div>
+            )}
 
             <Separator />
 
